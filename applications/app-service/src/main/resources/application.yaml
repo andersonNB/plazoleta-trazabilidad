@@ -1,10 +1,32 @@
-##Spring Configuration
 server:
-  port: 8080
+  port: 8084
 spring:
   application:
-    name: PlazoletaTrazabilidad
+    name: "PlazoletaTrazabilidad"
   devtools:
     add-properties: false
   profiles:
-    include:
+    include: null
+springdoc:
+  swagger-ui.path: "/v3/swagger-ui.html"
+  api-docs.path: "/v3/api-docs"
+  show-actuator: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus"
+  endpoint:
+    health:
+      probes:
+        enabled: true
+cors:
+  allowed-origins: "http://localhost:4200,http://localhost:8080"
+
+jwt:
+  secret: "${JWT_SECRET}"
+aws:
+  region: "${AWS_REGION:us-east-1}"
+  dynamodb:
+    endpoint: "${AWS_ENDPOINT_URL:https://127.0.0.1:9297}"
+    table: "trazabilidad"
