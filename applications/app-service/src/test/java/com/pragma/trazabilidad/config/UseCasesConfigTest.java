@@ -1,46 +1,25 @@
 package com.pragma.trazabilidad.config;
 
+import com.pragma.trazabilidad.model.traceability.gateways.TraceabilityRepository;
+import com.pragma.trazabilidad.usecase.listordertraceability.ListOrderTraceabilityUseCase;
+import com.pragma.trazabilidad.usecase.registertraceability.RegisterTraceabilityUseCase;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class UseCasesConfigTest {
 
     @Test
-    void testUseCaseBeansExist() {
-        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(TestConfig.class)) {
-            String[] beanNames = context.getBeanDefinitionNames();
+    void shouldRegisterUseCases() {
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(TraceabilityRepository.class, () -> Mockito.mock(TraceabilityRepository.class));
+            context.register(UseCasesConfig.class);
+            context.refresh();
 
-            boolean useCaseBeanFound = false;
-            for (String beanName : beanNames) {
-                if (beanName.endsWith("UseCase")) {
-                    useCaseBeanFound = true;
-                    break;
-                }
-            }
-
-            assertTrue(useCaseBeanFound, "No beans ending with 'Use Case' were found");
-        } catch (org.springframework.beans.factory.UnsatisfiedDependencyException e) {
-            assertTrue(true, "Unsatisfied dependencies are expected for UseCases resolving gateways");
-        }
-    }
-
-    @Configuration
-    @Import(UseCasesConfig.class)
-    static class TestConfig {
-
-        @Bean
-        public MyUseCase myUseCase() {
-            return new MyUseCase();
-        }
-    }
-
-    static class MyUseCase {
-        public String execute() {
-            return "MyUseCase Test";
+            assertNotNull(context.getBean(RegisterTraceabilityUseCase.class));
+            assertNotNull(context.getBean(ListOrderTraceabilityUseCase.class));
         }
     }
 }
