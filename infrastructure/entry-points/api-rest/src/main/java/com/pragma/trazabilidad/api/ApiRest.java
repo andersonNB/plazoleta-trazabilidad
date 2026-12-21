@@ -3,6 +3,7 @@ package com.pragma.trazabilidad.api;
 import com.pragma.trazabilidad.api.dto.RegisterTraceabilityRequest;
 import com.pragma.trazabilidad.api.dto.TraceabilityResponse;
 import com.pragma.trazabilidad.usecase.listordertraceability.ListOrderTraceabilityUseCase;
+import com.pragma.trazabilidad.usecase.listrestauranttraceability.ListRestaurantTraceabilityUseCase;
 import com.pragma.trazabilidad.usecase.registertraceability.RegisterTraceabilityUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ public class ApiRest {
 
     private final RegisterTraceabilityUseCase registerTraceabilityUseCase;
     private final ListOrderTraceabilityUseCase listOrderTraceabilityUseCase;
+    private final ListRestaurantTraceabilityUseCase listRestaurantTraceabilityUseCase;
 
 
     @PostMapping("/trazabilidad")
@@ -41,6 +43,14 @@ public class ApiRest {
 
         return ResponseEntity.ok(logs);
 
+    }
+
+    @GetMapping("/trazabilidad/restaurante/{idRestaurante}")
+    public ResponseEntity<List<TraceabilityResponse>> listByRestaurant(@PathVariable("idRestaurante") Long idRestaurante) {
+
+        List<TraceabilityResponse> logs = listRestaurantTraceabilityUseCase.execute(idRestaurante).stream().map(TraceabilityResponse::from).toList();
+
+        return ResponseEntity.ok(logs);
     }
 
 }

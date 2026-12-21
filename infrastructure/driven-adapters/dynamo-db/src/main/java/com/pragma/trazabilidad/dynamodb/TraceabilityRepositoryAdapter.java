@@ -42,6 +42,19 @@ public class TraceabilityRepositoryAdapter implements TraceabilityRepository {
         return table.query(byOrder).items().stream().map(this::toModel).toList();
     }
 
+    @Override
+    public List<Traceability> findByRestaurant(Long idRestaurante) {
+
+        QueryConditional byRestaurant = QueryConditional.keyEqualTo(
+                Key.builder().partitionValue(idRestaurante).build()
+        );
+
+        return table.index(TraceabilityData.BY_RESTAURANT).query(byRestaurant).stream()
+                .flatMap(page -> page.items().stream())
+                .map(this::toModel)
+                .toList();
+    }
+
 
     private TraceabilityData toData(Traceability traceability) {
         TraceabilityData data = new TraceabilityData();

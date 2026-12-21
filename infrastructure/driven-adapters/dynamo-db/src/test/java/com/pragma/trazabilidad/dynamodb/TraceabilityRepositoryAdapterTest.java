@@ -8,6 +8,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
+import software.amazon.awssdk.enhanced.dynamodb.DynamoDbIndex;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.Page;
@@ -84,5 +85,28 @@ class TraceabilityRepositoryAdapterTest {
         assertEquals("2026-12-17T12:00:00.123#x", logs.get(0).getId());
         assertEquals(9L, logs.get(0).getIdCliente());
         assertEquals(NOON, logs.get(0).getFecha());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldQueryLogsOfOneRestaurantThroughTheIndex() {
+        DynamoDbIndex<TraceabilityData> index = org.mockito.Mockito.mock(DynamoDbIndex.class);
+        TraceabilityData first = new TraceabilityData();
+        first.setIdPedido(1L);
+        first.setIdRestaurante(5L);
+        first.setEstadoNuevo("PENDIENTE");
+        TraceabilityData second = new TraceabilityData();
+        second.setIdPedido(2L);
+        second.setIdRestaurante(5L);
+        second.setEstadoNuevo("ENTREGADO");
+        when(table.index("por_restaurante")).thenReturn(index);
+        when(index.query(any(QueryConditional.class))).thenReturn(() -> List.of(
+                Page.create(List.of(first)), Page.create(List.of(second))).iterator());
+
+        List<Traceability> logs = adapter.findByRestaurant(5L);
+
+        assertEquals(2, logs.size());
+        assertEquals(1L, logs.get(0).getIdPedido());
+        assertEquals("ENTREGADO", logs.get(1).getEstadoNuevo());
     }
 }

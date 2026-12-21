@@ -9,4 +9,6 @@ public interface TraceabilityRepository {
     Traceability save(Traceability traceability);
 
     List<Traceability> findByOrder(Long idPedido);
+
+    List<Traceability> findByRestaurant(Long idRestaurante);
 }
